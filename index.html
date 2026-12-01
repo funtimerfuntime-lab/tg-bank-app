@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TG Bank Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0b0c10);
+      --secondary-bg: var(--tg-theme-secondary-bg-color, #16181f);
+      --text: var(--tg-theme-text-color, #f5f7fa);
+      --hint: var(--tg-theme-hint-color, #8b90a0);
+      --accent: var(--tg-theme-button-color, #3b82f6);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --card-border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 85% 8%, rgba(59, 130, 246, 0.16), transparent 42%),
+        radial-gradient(circle at 10% 35%, rgba(16, 185, 129, 0.08), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 16px 44px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 17px;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: var(--hint);
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1b1e29 0%, #101218 55%, #090a0d 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow:
+        0 18px 36px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -65px;
+      top: -75px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.28), transparent 70%);
+      pointer-events: none;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .brand-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .chip {
+      width: 34px;
+      height: 24px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #e5c158, #a67c1e);
+      opacity: 0.9;
+      position: relative;
+    }
+
+    .balance-label {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .balance {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      margin-bottom: 22px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #cbd5e1;
+      letter-spacing: 0.8px;
+    }
+
+    .pan {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .action-btn {
+      background: var(--secondary-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 15px 8px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .action-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+    }
+
+    .action-btn:nth-child(2) .action-icon-wrap {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+
+    .action-btn:nth-child(3) .action-icon-wrap {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-item {
+      background: var(--secondary-bg);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tx-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .tx-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .tx-ico.plus {
+      background: rgba(52, 211, 153, 0.14);
+      color: #34d399;
+    }
+
+    .tx-ico.minus {
+      background: rgba(248, 113, 113, 0.14);
+      color: #f87171;
+    }
+
+    .tx-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .tx-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-date {
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plus-text { color: #34d399; }
+    .minus-text { color: var(--text); }
+
+    .modal {
+      opacity: 0;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      z-index: 100;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: var(--secondary-bg);
+      border-top: 1px solid var(--card-border);
+      width: 100%;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform: translateY(100%);
+      transition: transform 0.24s ease;
+    }
+
+    .modal.active .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .submit-btn {
+      margin-top: 4px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .submit-btn:active {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="user-info">
+      <div class="avatar" id="avatar">U</div>
+      <div>
+        <div style="font-weight: 700; font-size: 15px;" id="username">Загрузка...</div>
+        <div style="font-size: 12px; color: var(--hint);" id="account-tier">Standard Account</div>
+      </div>
+    </div>
+    <div class="badge" id="env-badge">WEB PREVIEW</div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <span class="brand-tag">TG BANK • BLACK</span>
+      <div class="chip"></div>
+    </div>
+    <div class="balance-label">Доступный баланс</div>
+    <div class="balance" id="balance">12 500,00 ₴</div>
+    <div class="card-bottom">
+      <span class="pan">•••• •••• •••• 4829</span>
+      <span id="card-holder">USER</span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn" onclick="openTransfer()">
+      <span class="action-icon-wrap">↗</span>
+      <span>Перевести</span>
+    </button>
+    <button class="action-btn" onclick="topUp()">
+      <span class="action-icon-wrap">+</span>
+      <span>Пополнить</span>
+    </button>
+    <button class="action-btn" onclick="showInfo('Вклады под 12% годовых скоро будут доступны')">
+      <span class="action-icon-wrap">◈</span>
+      <span>Вклад</span>
+    </button>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">История операций</div>
+    <div class="section-sub" id="tx-count">1 операция</div>
+  </div>
+  <div class="tx-list" id="tx-list"></div>
+
+  <div class="modal" id="transfer-modal" onclick="handleBackdropClick(event)">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Перевод пользователю</h3>
+        <button class="close-btn" onclick="closeTransfer()">✕</button>
+      </div>
+      <input type="text" id="recipient" placeholder="@username или номер карты" />
+      <input type="number" id="amount" placeholder="Сумма, ₴" inputmode="decimal" />
+      <button class="submit-btn" onclick="sendMoney()">Отправить</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const user = tg?.initDataUnsafe?.user;
+    const isInTelegram = Boolean(user && user.first_name);
+    const displayName = isInTelegram
+      ? `${user.first_name} ${user.last_name || ""}`.trim()
+      : "Demo User";
+
+    document.getElementById("username").textContent = displayName;
+    document.getElementById("card-holder").textContent = (user?.username || displayName).toUpperCase();
+    document.getElementById("avatar").textContent = displayName.charAt(0).toUpperCase();
+    document.getElementById("env-badge").textContent = isInTelegram ? "TELEGRAM MINI APP" : "BROWSER PREVIEW";
+
+    let balance = 12500.00;
+    const transactions = [
+      { title: "Бонус за регистрацию", date: "Сегодня, 14:10", amount: 12500, type: "plus" }
+    ];
+
+    function formatWord(n, one, few, many) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${n} ${one}`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} ${few}`;
+      return `${n} ${many}`;
+    }
+
+    function render() {
+      document.getElementById("balance").textContent =
+        balance.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₴";
+
+      document.getElementById("tx-count").textContent =
+        formatWord(transactions.length, "операция", "операции", "операций");
+
+      const list = document.getElementById("tx-list");
+      list.innerHTML = "";
+      transactions.forEach(tx => {
+        const sign = tx.type === "plus" ? "+" : "-";
+        const ico = tx.type === "plus" ? "↓" : "↑";
+        list.innerHTML += `
+          <div class="tx-item">
+            <div class="tx-main">
+              <div class="tx-ico ${tx.type}">${ico}</div>
+              <div class="tx-left">
+                <div class="tx-title">${tx.title}</div>
+                <div class="tx-date">${tx.date}</div>
+              </div>
+            </div>
+            <div class="tx-amount ${tx.type}-text">${sign}${tx.amount.toLocaleString("ru-RU")} ₴</div>
+          </div>
+        `;
+      });
+    }
+
+    function openTransfer() {
+      tg?.HapticFeedback?.impactOccurred("light");
+      document.getElementById("transfer-modal").classList.add("active");
+    }
+
+    function closeTransfer() {
+      document.getElementById("transfer-modal").classList.remove("active");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "transfer-modal") closeTransfer();
+    }
+
+    function notify(msg, isError = false) {
+      if (tg?.showAlert) {
+        tg.showAlert(msg);
+      } else {
+        alert(msg);
+      }
+      if (isError) tg?.HapticFeedback?.notificationOccurred("error");
+    }
+
+    function sendMoney() {
+      const recipient = document.getElementById("recipient").value.trim();
+      const amount = parseFloat(document.getElementById("amount").value);
+
+      if (!recipient || isNaN(amount) || amount <= 0) {
+        notify("Введите получателя и корректную сумму.", true);
+        return;
+      }
+
+      if (amount > balance) {
+        notify("Недостаточно средств на балансе.", true);
+        return;
+      }
+
+      balance -= amount;
+      transactions.unshift({
+        title: `Перевод: ${recipient}`,
+        date: "Только что",
+        amount: amount,
+        type: "minus"
+      });
+
+      tg?.HapticFeedback?.notificationOccurred("success");
+      document.getElementById("recipient").value = "";
+      document.getElementById("amount").value = "";
+      closeTransfer();
+      render();
+    }
+
+    function topUp() {
+      tg?.HapticFeedback?.impactOccurred("medium");
+      balance += 1000;
+      transactions.unshift({
+        title: "Пополнение счета",
+        date: "Только что",
+        amount: 1000,
+        type: "plus"
+      });
+      render();
+    }
+
+    function showInfo(text) {
+      tg?.HapticFeedback?.selectionChanged();
+      notify(text);
+    }
+
+    render();
+  </script>
+</body>
+</html>
